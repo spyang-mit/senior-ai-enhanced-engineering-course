@@ -1,4 +1,4 @@
-// The 22 lessons. Each is a list of steps; entering a step drives the left panel.
+// The lessons, in order. Each is a list of steps; entering a step drives the left panel.
 //
 // Step fields
 //   h, html        heading and text. S('text', path, {...}) makes a link that spotlights the contract.
@@ -25,11 +25,50 @@
   window.LESSONS = [
 
   // ------------------------------------------------------------ Contract-first
+  { id: 'why', cat: 'Contract-first', title: 'Why an API needs a contract', demo: 'why',
+    why: `Plenty of the APIs you'll work with have no contract. A senior engineer notices what that costs, and knows how to fix it: write down the agreement once, in a form that both people and tools can read. That's what the rest of this module trains you to do.`,
+    steps: [
+      { h: 'Imagine being handed this', show: { tab: 'demo', set: 'wiki' },
+        html: `<p>This module is built around one file: a description of an API, written in a standard format called <strong>OpenAPI</strong>. Before you read it, it helps to know why anyone bothers.</p>
+          <p>You're building an app that places orders through another team's API. On the left is what they gave you: a wiki page. Read it, then look at the questions underneath. Can you answer them?</p>
+          <p>For most of the web's history, this was normal. You read whatever docs existed, tried requests until something worked, and asked the person who wrote the server.</p>
+          <p>Now switch the left panel to <strong>An OpenAPI contract</strong>.</p>` },
+      { show: { tab: 'demo', set: 'wiki' }, ask: { q: `A teammate's REST API has only a short wiki page. What's the biggest problem for someone writing a client?`,
+          o: ['Wiki pages load too slowly for programs to call', 'REST APIs refuse requests from undocumented clients', 'They must guess at types, rules and errors the page leaves out', 'JSON cannot be parsed without a published schema'], a: 2,
+          x: `JSON parses fine and requests go through. The trouble is everything the page doesn't say: is qty required, are totals in dollars or cents, what does an error look like? Each gap becomes a guess, and each wrong guess becomes a bug.` } },
+      { h: 'How we got here', show: { tab: 'demo', set: 'history' },
+        html: `<p><strong>OpenAPI is a fairly modern idea.</strong> REST got its name in 2000, and it's a <em>style</em>, not a file format. It never said how to write down which endpoints exist or what they accept.</p>
+          <p>The older SOAP world did have a standard for that, called WSDL, and tools could generate client code from it. But it was heavy, verbose XML. As developers moved to simpler REST and JSON, they mostly left the machine-readable contract behind.</p>
+          <p>Swagger brought the idea back in a friendlier form around 2011. In 2015 it was handed to a vendor-neutral group under the Linux Foundation, and became <strong>OpenAPI</strong>. That's why you'll still hear people say "Swagger".</p>` },
+      { show: { tab: 'demo', set: 'history' }, ask: { q: 'Why did so many REST APIs get built without a machine-readable contract?',
+          o: ['HTTP did not support documentation until 2015', 'Contracts were only legal for commercial APIs', 'JSON was too new for any tool to describe', 'REST is a style, and it set no standard way to describe an API'], a: 3,
+          x: `REST describes how to design around resources and HTTP. It leaves "how do I tell client developers what's here?" open, so every team improvised. OpenAPI later filled that gap; it was never a required part of REST.` } },
+      { h: 'One file, any language', show: { tab: 'demo', set: 'codegen' },
+        html: `<p>Here's the powerful part. An OpenAPI file isn't Python or Java. It's <strong>language-agnostic</strong>: plain YAML (or JSON) that any language can read.</p>
+          <p>So tools can <strong>generate client code</strong> from it. Pick a language on the left. This page is building those types from the module's real contract, right now.</p>
+          <p>Then press <strong>Add a field to the contract</strong> and switch languages again. One edit, and every client can be regenerated to match.</p>
+          <p>If you publish your server's OpenAPI file, anyone can cheaply generate a client in the language they prefer, without asking you for one. In a typed language, a mistake like <code>qty: "two"</code> is caught while they're coding, not after they ship.</p>` },
+      { show: { tab: 'demo', set: 'codegen' }, ask: { q: `Your server is written in Python. A partner's app is written in Java. How does publishing your OpenAPI file help them?`,
+          o: ['It converts your Python server into a Java server they can host', 'It lets their Java program import your Python functions directly', 'They can generate a typed Java client from it', 'It makes your server reply with Java objects in place of JSON'], a: 2,
+          x: `The file describes the interface, not your code, so your server's language doesn't matter. Tools such as OpenAPI Generator turn it into client code for Java, TypeScript, Python and many others. On the wire, it's still just HTTP and JSON.` } },
+      { show: { tab: 'demo', set: 'codegen' }, ask: { q: 'You add a field to the contract. What happens to the clients that were already generated from it?',
+          o: ['They update themselves the next time they call the API', 'They match again once someone regenerates them', 'They stop working until the field is removed', 'They are rewritten by the server when it restarts'], a: 1,
+          x: `Generated code is a snapshot of the contract. Teams rerun the generator, often automatically in their build, to pick up changes. An added response field usually doesn't break an old client; it just doesn't know about it yet.` } },
+      { h: `What you'll find at work`, show: { tab: 'demo', set: 'history' },
+        html: `<p>Don't expect every API to come with one of these. A great many REST APIs in use today, older and internal ones especially, still have <strong>no OpenAPI file or anything like it</strong>. You'll be reading source code and asking around.</p>
+          <p>OpenAPI isn't the only answer, either. <strong>GraphQL</strong> and <strong>gRPC</strong> are different ways to build APIs that have a schema built in. For REST, OpenAPI is the one you're most likely to meet.</p>
+          <p>And a contract is only a promise. Nothing in the file forces the server to keep it. If the code changes and the file doesn't, they <strong>drift</strong> apart, and a wrong contract can mislead people more than none.</p>
+          <p>So this module has two halves: <strong>write</strong> the contract, then make the server <strong>honor</strong> it.</p>` },
+      { show: { tab: 'demo', set: 'history' }, ask: { q: 'A company publishes an OpenAPI file for its API. What does that guarantee about the running server?',
+          o: ['Every response is checked against the file automatically', 'The server was generated from the file, so the two always match', 'The API is secure, since the file lists its auth rules', 'Nothing by itself: the server can still drift from the file'], a: 3,
+          x: `The file is a promise, and someone has to keep it. Teams use tests, validation or code generation to hold the server to it. In this module you'll do it by hand: a contract that says one thing, a server that does another, and you closing the gap.` } },
+    ] },
+
   { id: 'anatomy', cat: 'Contract-first', title: 'Read the contract: anatomy',
     why: `You can't own or defend a contract you can't read. Knowing where each kind of information lives (endpoints, data shapes, servers) is the foundation for authoring, implementing and reviewing an API.`,
     steps: [
       { h: 'This file is the API', show: contract(at('info', 'name and version', 'b'), at('servers', 'base URL', 'a'), at('components', 'reusable definitions', 'c'), at('paths', 'every endpoint', 'ok')),
-        html: `<p>In Module 4 you skimmed a contract. Here you <strong>own</strong> one, so it's worth understanding fully. It's open in the left panel, and it stays there for the whole module.</p>
+        html: `<p>Here's the real thing. In Module 4 you skimmed a contract; here you <strong>own</strong> one, so it's worth understanding fully. It's open in the left panel, and it stays there for the whole module.</p>
           <p>An OpenAPI contract has four main sections. Click each one to find it:</p>
           <ul><li>${S('info', 'info', { tone: 'b', label: 'name and version' })}: the name and version of the API</li>
           <li>${S('servers', 'servers', { label: 'base URL' })}: the base URL(s) the API is reachable at</li>
@@ -392,7 +431,7 @@
         html: `<p>Add <code>/orders/{id}/refund</code> with bearer auth and its responses: 200, 401, 404, and a 409 if you like.</p>`,
         contract: { goal: 'Add a POST /orders/{id}/refund path to the contract.', need: ['refundPath', 'refundPost', 'refund2xx'], tips: ['refundAuth', 'refund401', 'refund404', 'refundKey', 'refundEnum'], done: [at('paths|/orders/{id}/refund', 'your endpoint', 'ok')],
           success: 'Refund is specified. Now anyone, or any AI, can build it to your design.',
-          hints: ['Your cancel endpoint from lesson 6 has almost the same shape: an id path parameter, a post, bearerAuth, responses.', 'The 200 body is new: an object with one integer field, refundedCents.', 'Order.status is an enum. If refund can set a new value, the enum has to list it.'],
+          hints: ['The cancel endpoint you designed earlier has almost the same shape: an id path parameter, a post, bearerAuth, responses.', 'The 200 body is new: an object with one integer field, refundedCents.', 'Order.status is an enum. If refund can set a new value, the enum has to list it.'],
           ask: 'Add a POST /orders/{id}/refund path: the id path parameter, the shared IdempotencyKey parameter, bearerAuth security, a 200 returning an object with an integer refundedCents, plus 401 and 404. Also add "refunded" to the Order status enum. The request takes no amount: the server decides it.' } },
       { h: '2. Build it, then prove it', html: `<p>Implement the handler. Drive it with your AI from the contract if you like. Then <strong>verify</strong>: the checks fire the full conformance battery, hostile cases included.</p>`,
         code: { drill: 'refund', goal: 'Implement POST /orders/{id}/refund: owner-only, server-authoritative amount, idempotent, honest codes.',

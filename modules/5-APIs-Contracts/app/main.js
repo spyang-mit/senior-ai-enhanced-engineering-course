@@ -8,6 +8,8 @@
   const KEY = 'module-5-interactive';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
   const P = { lesson: 0, step: 0, ok: {}, code: {}, contract: CONTRACT_SEED, ...saved };
+  // Progress is keyed by lesson id. Saves from before the opening lesson existed only had a number.
+  if ('lesson' in saved) P.lesson = saved.at ? LESSONS.findIndex(l => l.id === saved.at) : saved.lesson + 1;
   if (!LESSONS[P.lesson]) { P.lesson = 0; P.step = 0; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { /* private mode: progress lasts until the tab closes */ } };
 
@@ -286,14 +288,14 @@
 
   let demo = null;
   function openLesson(i, at = 0) {
-    P.lesson = i; L = LESSONS[i]; ran = {};
+    P.lesson = i; L = LESSONS[i]; P.at = L.id; ran = {};
     demo?.stop(); demo = null; cleanup.forEach(f => f()); cleanup = [];
     mode = 'flawed';
     $('tab-code').hidden = !L.drill; $('tab-demo').hidden = !L.demo; $('rLoseWrap').hidden = !L.net;
     resetStore(); clearResponse(); drawAnswering();
     fillForm(L.steps.find(s => s.req)?.req || { m: 'GET', p: '/products', u: 'alice' });
     if (L.drill) { $('codeName').textContent = L.drill + '.py'; codeView.setText(P.code[L.drill] ?? HANDLER_SEEDS[L.drill]); py.load().catch(() => {}); }
-    if (L.demo) demo = DEMOS[L.demo]($('demo'), { cut: L.cut });
+    if (L.demo) demo = DEMOS[L.demo]($('demo'), { cut: L.cut, contract: () => P.contract });
     if (L.tick) {
       const cycle = ['pending', 'paid', 'shipped'];
       const t = setInterval(() => { const o = api.orders[1]; if (o) { o.status = cycle[(cycle.indexOf(o.status) + 1) % 3]; lastFresh = new Set(); drawStore(); } }, 4000);

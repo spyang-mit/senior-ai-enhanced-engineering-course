@@ -37,7 +37,7 @@ The **orders API stays on the left**, and the **lesson is on the right**. Drag t
 | **Contract** | `orders-api.yaml`. Lessons highlight the part they're discussing, and some ask you to click or edit it. Point at a dotted word for its definition. |
 | **Try it** | Send requests to the API. See which steps the server ran or skipped, the response, and the orders it stored. |
 | **Your handler** | In coding lessons: the Python you're fixing. |
-| **Demo** | In the versioning and real-time lessons: a small simulation. |
+| **Demo** | In the opening, versioning and real-time lessons: something to explore. |
 
 ### The coding lessons
 1. **Exploit** the flawed server and see the damage in the orders table.
@@ -113,6 +113,6 @@ Plain scripts, no build step, so it works from a double-click.
 - `contract.js`, `handlers.js`: the starting contract and the starter Python files.
 - `harness.js`: the Python checks. `python.js`: runs them with Pyodide in a web worker.
 - `server.js`: the simulated, deliberately flawed API.
-- `codeview.js`, `demos.js`, `main.js`, `style.css`: the viewer/editor, simulations, page logic, look.
+- `codeview.js`, `demos.js`, `main.js`, `style.css`: the viewer/editor, interactive panels, page logic, look.
 - `vendor/js-yaml.min.js`: js-yaml 4.1.0 (MIT), used to check contract edits.
 </details>

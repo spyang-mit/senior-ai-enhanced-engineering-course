@@ -1,4 +1,4 @@
-// Two small simulations for the "Demo" tab. Each takes a host element and returns { stop, set }.
+// Small interactive panels for the "Demo" tab. Each takes a host element and returns { stop, set }.
 (() => {
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
 
@@ -73,5 +73,105 @@
     draw();
     return { stop: () => clearInterval(timer), set() {} };
   }
-  window.DEMOS = { versioning, realtime };
+  // Opening lesson: a vague wiki page vs. a contract, a short history, and live code generation.
+  function why(host, { contract }) {
+    const seg = (items, on, label) => `<div class="seg" role="group" aria-label="${label}">${Object.entries(items).map(([k, name]) => `<button type="button" data-k="${k}" aria-pressed="${k === on}">${name}</button>`).join('')}</div>`;
+    let mode = 'wiki', given = 'wiki', lang = 'typescript', added = false;
+
+    const QUESTIONS = [
+      ['Is <code>qty</code> a number or text?', 'A whole number', 'components|schemas|OrderItem|properties|qty'],
+      ['Can I order zero of something?', 'No, the minimum is 1', 'components|schemas|OrderItem|properties|qty'],
+      ['Is the total in dollars or cents?', 'Cents: the field is <code>totalCents</code>', 'components|schemas|Order|properties|totalCents'],
+      ['What are the possible statuses?', 'pending, paid, shipped, cancelled', 'components|schemas|Order|properties|status'],
+      ['What comes back if my order is invalid?', 'A 400, with an <code>error</code> message', 'paths|/orders|post|responses|400'],
+      ['Do I have to log in?', 'Yes, with a bearer token', 'paths|/orders|post|security'],
+    ];
+    function drawWiki() {
+      const spec = given === 'spec';
+      host.innerHTML = `${seg({ wiki: 'A wiki page', spec: 'An OpenAPI contract' }, given, 'What you were given')}
+        ${spec ? '<div class="sheet" id="excerpt"></div>' : `<div class="lane wiki"><h3>Orders API</h3><p>Last edited 2 years ago</p>
+          <div>To make an order, POST to /orders with the items. You'll get the order back, with the total and status.</div><div>Example: <code>{"items": [{"productId": 1, "qty": 2}]}</code></div><div>TODO: add the error cases. Ask Dave if stuck.</div></div>`}
+        <h3 class="sub">What a client developer needs to know</h3>
+        <table><tbody>${QUESTIONS.map(([q, a], i) => `<tr><td>${q}</td><td>${spec ? `<button type="button" class="spot tone-ok" data-q="${i}">${a}</button>` : `<span class="flag">${i === 0 || i === 5 ? 'you have to guess' : 'the page doesn’t say'}</span>`}</td></tr>`).join('')}</tbody></table>
+        ${spec ? '<p class="crumb">Click an answer to see the lines it comes from.</p>' : ''}`;
+      if (spec) {
+        const v = new CodeView(host.querySelector('#excerpt'), { lang: 'yaml', label: 'The contract' });
+        v.setText(CONTRACT_SEED);
+        const go = i => v.setSpots([{ path: QUESTIONS[i][2], label: 'answered here', tone: 'ok' }]);
+        host.querySelectorAll('[data-q]').forEach(b => { b.onclick = e => { e.stopPropagation(); go(+b.dataset.q); }; });
+        go(0);
+      }
+    }
+
+    const ERAS = [
+      ['2000', 'REST gets its name', 'Roy Fielding describes it in his PhD dissertation. It is a style for building on HTTP, with no format for describing an API.', ''],
+      ['2001', 'SOAP services get WSDL', 'An XML contract that tools can turn into client code. Powerful, but heavy and hard to read.', 'has'],
+      ['2000s', 'REST and JSON take over', 'Far simpler to use. But the contract is now a web page, a wiki, or somebody’s memory.', 'none'],
+      ['2009', 'WADL is submitted to the W3C', 'An XML contract for REST. It never catches on widely.', 'has'],
+      ['~2011', 'Swagger', 'Started at Wordnik, an online dictionary. A readable contract for REST, with interactive docs and generated clients.', 'has'],
+      ['2015', 'Swagger becomes OpenAPI', 'The specification moves to a vendor-neutral group under the Linux Foundation.', 'has'],
+      ['Today', 'A mix', 'OpenAPI is the best-known standard for REST, but a great many APIs still have no contract.', ''],
+    ];
+    const TAGS = { has: '<span class="pill">machine-readable contract</span>', none: '<span class="pill stale">usually no contract</span>', '': '' };
+    function drawHistory() {
+      host.innerHTML = `<ol class="eras">${ERAS.map(([when, what, text, tag]) => `<li class="${tag}"><b>${when}</b><div><h3>${what}</h3><p>${text}</p>${TAGS[tag]}</div></li>`).join('')}</ol>`;
+    }
+
+    // A deliberately small generator: OrderItem and Order, as types. Real tools also write the HTTP calls.
+    const LANGS = { typescript: 'TypeScript', javascript: 'JavaScript', python: 'Python', java: 'Java' };
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+    function generate(doc) {
+      const names = ['OrderItem', 'Order'];
+      const type = (p, key) => {
+        if (p.$ref) return p.$ref.split('/').pop();
+        if (p.type === 'array') return ({ typescript: t => t + '[]', javascript: t => t + '[]', python: t => `list[${t}]`, java: t => `List<${t}>` })[lang](type(p.items || {}, key));
+        if (p.enum) return ({ typescript: p.enum.map(x => `"${x}"`).join(' | '), javascript: p.enum.map(x => `"${x}"`).join('|'), python: `Literal[${p.enum.map(x => `"${x}"`).join(', ')}]`, java: cap(key) })[lang];
+        const T = { typescript: { integer: 'number', string: 'string' }, javascript: { integer: 'number', string: 'string' }, python: { integer: 'int', string: 'str' }, java: { integer: 'Integer', string: 'String' } }[lang];
+        return T[p.type] || { typescript: 'unknown', javascript: '*', python: 'object', java: 'Object' }[lang];
+      };
+      const out = names.map(n => {
+        const s = doc.components.schemas[n], must = s.required || [];
+        // required fields first: a Python dataclass insists on it
+        const f = Object.entries(s.properties).map(([k, p]) => ({ k, t: type(p, k), opt: !must.includes(k), e: p.enum })).sort((a, b) => a.opt - b.opt);
+        if (lang === 'typescript') return `interface ${n} {\n${f.map(x => `  ${x.k}${x.opt ? '?' : ''}: ${x.t};`).join('\n')}\n}`;
+        if (lang === 'javascript') return `/**\n * @typedef {Object} ${n}\n${f.map(x => ` * @property {${x.t}} ${x.opt ? `[${x.k}]` : x.k}`).join('\n')}\n */`;
+        if (lang === 'python') return `@dataclass\nclass ${n}:\n${f.map(x => `    ${x.k}: ${x.t}${x.opt ? ' | None = None' : ''}`).join('\n')}`;
+        return f.filter(x => x.e).map(x => `enum ${cap(x.k)} { ${x.e.map(v => v.toUpperCase()).join(', ')} }\n\n`).join('') + `record ${n}(\n${f.map(x => `    ${x.t} ${x.k}`).join(',\n')}\n) {}`;
+      });
+      const head = { python: 'from dataclasses import dataclass\nfrom typing import Literal\n\n\n', java: 'import java.util.List;\n\n' }[lang] || '';
+      return head + out.join(lang === 'python' ? '\n\n\n' : '\n\n');
+    }
+    function source() {   // the learner's own contract, if it is usable
+      for (const text of [contract(), CONTRACT_SEED]) {
+        try {
+          const lines = text.split('\n'), r = yamlRange(text, ['components', 'schemas', 'Order', 'properties', 'userId']);
+          if (added) lines.splice(r[1] + 1, 0, '        couponCode: { type: string }');
+          const now = lines.join('\n'), doc = jsyaml.load(now);
+          return { text: now, code: generate(doc) };
+        } catch { /* half-edited: fall back to the original */ }
+      }
+    }
+    function drawCodegen() {
+      const { text, code } = source();
+      const part = n => { const r = yamlRange(text, ['components', 'schemas', n]); return text.split('\n').slice(r[0], r[1] + 1).map(l => l.slice(4)).join('\n'); };
+      host.innerHTML = `<h3 class="sub">From the contract</h3><div class="sheet" id="from"></div>
+        <div class="row"><button type="button" class="btn" id="addField">${added ? 'Remove the field again' : 'Add a field to the contract'}</button></div>
+        <h3 class="sub">Generated ${seg(LANGS, lang, 'Language')}</h3><div class="sheet" id="to"></div>
+        <p class="crumb">Simplified, and only the types. Real generators also write the code that sends the requests. The added field is just for this demo; it isn't saved to your contract.</p>`;
+      const mark = v => v.setSpots(added ? [{ find: 'couponCode', label: 'new', tone: 'ok', dim: false }] : []);
+      const a = new CodeView(host.querySelector('#from'), { lang: 'yaml', label: 'Order in the contract' }); a.setText(part('Order')); mark(a);
+      const b = new CodeView(host.querySelector('#to'), { lang: lang === 'python' ? 'python' : 'clike', label: 'Generated ' + LANGS[lang] }); b.setText(code); mark(b);
+    }
+
+    const draw = () => ({ wiki: drawWiki, history: drawHistory, codegen: drawCodegen })[mode]();
+    const click = e => {
+      const b = e.target.closest('.seg [data-k], #addField'); if (!b) return;
+      if (b.id) added = !added; else if (mode === 'wiki') given = b.dataset.k; else lang = b.dataset.k;
+      draw(); host.querySelector(b.id ? '#addField' : `[data-k=${b.dataset.k}]`).focus();
+    };
+    host.addEventListener('click', click);
+    draw();
+    return { stop: () => host.removeEventListener('click', click), set: m => { if (m !== mode) { mode = m; host.scrollTop = 0; draw(); } } };
+  }
+  window.DEMOS = { why, versioning, realtime };
 })();

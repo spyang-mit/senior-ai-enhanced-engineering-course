@@ -22,6 +22,7 @@
   const RULES = {
     yaml: [[/(^|\s)#.*$/, 'com'], [/^\s*\/\S*(?=:\s*$)/, 'key'], [/^\s*(?:- )?("?[^"#:{}]+"?)(?=:(\s|$))/, 'key'], [/\$ref|[\w-]+(?=:\s)/, 'key'], [/"[^"]*"/, 'str'], [/\b\d+\b/, 'num']],
     json: [[/"(?:[^"\\]|\\.)*"(?=\s*:)/, 'key'], [/"(?:[^"\\]|\\.)*"/, 'str'], [/\b(?:true|false|null)\b/, 'kw'], [/-?\b\d+(\.\d+)?\b/, 'num']],
+    clike: [[/"[^"]*"/, 'str'], [/\b(?:interface|enum|record|import)\b|@\w+/, 'kw'], [/\b(?:number|string|String|Integer|List|Object)\b/, 'num']],
     python: [[/#.*$/, 'com'], [/f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*'/, 'str'],
       [/\b(?:def|return|if|elif|else|for|in|not|and|or|None|True|False|import|from|raise|try|except|while|is|lambda|with|as|class|pass|break|continue)\b/, 'kw'], [/\b\d+\b/, 'num']],
   };
