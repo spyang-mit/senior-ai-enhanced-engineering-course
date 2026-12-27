@@ -148,7 +148,7 @@
           x: '400: "Invalid body (empty items, qty < 1, or unknown productId)", with an Error object as the body.', miss: 'Look under paths › /orders › post › responses, and read the descriptions.' } },
       { ask: { q: 'Under POST /orders you see  security: [{ bearerAuth: [] }].  That means…',
           o: ['this endpoint is completely public, no token needed', 'this endpoint requires a bearer token', 'the responses will be encrypted', 'only GET requests are allowed here'], a: 1,
-          x: 'security ties the operation to the bearerAuth scheme in components — a valid token is required to call it.', look: [at(POST + '|security', 'this line'), at('components|securitySchemes', 'the scheme', 'b')] } },
+          x: `security ties the operation to the bearerAuth scheme in components, so a valid token is required to call it. Watch out for a lookalike: security: [] (an empty OUTER list) means the opposite, no authentication at all. And a valid token doesn't mean you may do anything: the server can still apply its own rules, such as only letting owners read their orders.`, look: [at(POST + '|security', 'this line'), at('components|securitySchemes', 'the scheme', 'b')] } },
       { ask: { q: 'requestBody references NewOrder and the 201 response references Order. What does that give a client developer?',
           o: [`Nothing genuinely useful until they read the server's code`, 'A fully rendered HTML form for the endpoint', 'The exact JSON to send and to expect back, without seeing the server', `A direct copy of the server's source code`], a: 2,
           x: 'Typed request + response schemas ARE the interface — you can build and test a client purely from the contract.' } },
