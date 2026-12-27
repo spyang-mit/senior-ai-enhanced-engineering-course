@@ -25,8 +25,9 @@ There is nothing to install: no Docker, no terminal, no server. This module runs
 
 - **Internet:** the eight coding lessons run real Python in the browser. It downloads about 6 MB the
   first time you open one. Everything else works offline.
-- **Your work is saved in this browser**, including code and contract edits. *Lessons → Start over*
-  clears it.
+- **Your work is saved in this browser**, including code and contract edits, so a refresh
+  won't clear it. **Redo this lesson**, beside the lesson title, clears that lesson's answers and keeps
+  your edits. *Lessons → Start over* clears everything.
 
 ## How it works
 

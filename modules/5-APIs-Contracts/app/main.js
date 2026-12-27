@@ -304,14 +304,22 @@
     openStep(at);
   }
 
+  function redoLesson() {   // forgets this lesson's answers; code and contract edits stay
+    L.steps.forEach((_, k) => { delete P.ok[stepKey(L, k)]; });
+    openLesson(LESSONS.indexOf(L));
+    right.querySelector('.lesson').focus({ preventScroll: true });
+    toast(L.drill || L.steps.some(s => s.contract) ? 'Answers cleared. Your code and contract edits are still here.' : 'Answers cleared.');
+  }
+
   function openStep(i) {
     step = P.step = i; save();
     const s = L.steps[i], ok = P.ok[stepKey(L, i)], n = LESSONS.indexOf(L) + 1;
     onPickLine = null; runGate = null; contractView.setPicking(false);
     contractView.setEditable(!!s.contract); $('contractBrief').hidden = !s.contract; $('contractMode').textContent = s.contract ? 'editable' : 'read-only';
-    right.innerHTML = `<div class="lesson" tabindex="-1"><div class="lesson-inner"><p class="crumb">Lesson ${n} of ${LESSONS.length} · ${esc(L.cat)}</p><h1>${esc(L.title)}</h1>
+    right.innerHTML = `<div class="lesson" tabindex="-1"><div class="lesson-inner"><p class="crumb">Lesson ${n} of ${LESSONS.length} · ${esc(L.cat)}</p><div class="title"><h1>${esc(L.title)}</h1><button type="button" class="btn small" id="redo">Redo this lesson</button></div>
       <div class="dots">${L.steps.map((_, k) => `<button type="button" data-k="${k}" aria-label="Step ${k + 1}" ${k === i ? 'aria-current="step"' : ''} class="${P.ok[stepKey(L, k)] ? 'done' : ''}"></button>`).join('')}</div>
       ${s.h ? `<h2>${esc(s.h)}</h2>` : ''}<div id="body">${s.html || ''}</div><div id="act"></div><div id="why"></div></div></div><div class="nav"></div>`;
+    $('redo').onclick = redoLesson;
     right.querySelectorAll('.dots button').forEach(b => { b.onclick = () => openStep(+b.dataset.k); });
     const act = $('act');
     if (s.show) show(s.show); else if (!s.contract) contractView.setSpots([], { scroll: false });
@@ -443,6 +451,7 @@
     const n = LESSONS.filter(lessonDone).length;
     $('barFill').style.width = n / LESSONS.length * 100 + '%'; $('doneCount').textContent = `${n} of ${LESSONS.length} lessons done`;
     right.querySelectorAll('.dots button').forEach((b, k) => b.classList.toggle('done', !!P.ok[stepKey(L, k)]));
+    $('redo').hidden = !L.steps.some((_, k) => P.ok[stepKey(L, k)]);
     let cat = '';
     $('menu').innerHTML = LESSONS.map((l, i) => (l.cat !== cat ? `<h2>${esc(cat = l.cat)}</h2>` : '') + `<button type="button" data-l="${i}" ${l === L ? 'aria-current="true"' : ''}><span class="n ${lessonDone(l) ? 'done' : ''}">${lessonDone(l) ? '✓' : i + 1}</span><span>${esc(l.title)}</span></button>`).join('') +
       `<div class="foot"><a href="quizzes/module-5-quiz.html">Module quiz</a><a href="quizzes/module-5-quiz-advanced.html">Advanced quiz</a><button type="button" id="startOver">Start over</button></div>`;

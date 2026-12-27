@@ -157,6 +157,7 @@ tr.new { animation: flash 1.8s ease; }
 .lesson-inner { max-width: 640px; }
 .crumb { color: var(--muted); font-size: .88rem; margin: 0 0 2px; }
 .lesson h1 { font-size: 1.45rem; letter-spacing: -.01em; }
+.title { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; } .title .btn { flex: none; margin-top: 4px; }
 .dots { display: flex; gap: 5px; margin: 12px 0 20px; }
 .dots button { flex: 1; max-width: 44px; height: 14px; padding: 4px 0; background: none; border: 0; cursor: pointer; }
 .dots button::before { content: ''; display: block; height: 6px; border-radius: 9px; background: var(--border); }
