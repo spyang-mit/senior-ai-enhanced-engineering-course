@@ -2,7 +2,7 @@
 //
 // Step fields
 //   h, html        heading and text. S('text', path, {...}) makes a link that spotlights the contract.
-//   show           what the left panel shows: { tab, spots: [{ path | find, label, tone, mark }] }
+//   show           what the left panel shows: { tab, spots: [{ path | find, label, tone, mark, head, pin }] }
 //   req, btn       a request the step sends; `after` appears once it has run; `mark` = response keys to box
 //   ask            multiple choice: { q, o: [4], a: index, x: explanation, look: spots for "show me where" }
 //   click          answer by clicking a contract line: { q, accept: [paths], x, miss }
@@ -132,7 +132,7 @@
   { id: 'endpoint', cat: 'Contract-first', title: 'Read the contract: an endpoint',
     why: `An endpoint definition is a contract in miniature: inputs, outputs, auth, and failure modes. Reading one fluently is what lets you implement it, call it, or review an AI's version of it with confidence.`,
     steps: [
-      { h: 'One operation, three parts', show: contract(at(POST + '|security', 'who may call', 'a'), at(POST + '|requestBody', 'what you SEND', 'b'), at(POST + '|responses', 'what you GET BACK', 'c')),
+      { h: 'One operation, three parts', show: contract({ ...at(POST, 'the operation', 'ok', 'post'), head: true }, { ...at('paths|/orders', 'the path', 'ok', '/orders'), head: true, pin: true }, at(POST + '|security', 'who may call', 'a'), at(POST + '|requestBody', 'what you SEND', 'b'), at(POST + '|responses', 'what you GET BACK', 'c')),
         html: `<p>Put the pieces together on <code>POST /orders</code>:</p>
           <ul><li>${S('security', POST + '|security', { label: 'who may call' })}: this call needs a bearer token</li>
           <li>${S('requestBody', POST + '|requestBody', { tone: 'b', label: 'what you SEND' })}: references NewOrder, the typed JSON you <strong>send</strong></li>

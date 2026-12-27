@@ -88,6 +88,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; }
 .ln.hl.first { box-shadow: inset 0 2px 0 var(--tone); }
 .ln.hl.last { box-shadow: inset 0 -2px 0 var(--tone); }
 .ln.hl.first.last { box-shadow: inset 0 2px 0 var(--tone), inset 0 -2px 0 var(--tone); }
+.ln.pin { position: sticky; top: 0; z-index: 3; } .ln.pin .tag { top: 0; }
 .tone-a { --tone: var(--a); --tone-bg: var(--a-bg); }
 .tone-b { --tone: var(--b); --tone-bg: var(--b-bg); }
 .tone-c { --tone: var(--c); --tone-bg: var(--c-bg); }

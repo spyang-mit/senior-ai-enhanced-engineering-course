@@ -165,7 +165,8 @@
     }
     pick(i) { this.cursor = i; this.paintCursor(); this.onPick?.(i); }
 
-    // spots: [{ path|find|lines, label, tone, mark, dim }]. Recomputed on every render, so boxes follow edits.
+    // spots: [{ path|find|lines, label, tone, mark, dim, head, pin }]. head: only the key's own line.
+    // pin: keep it in view at the top while scrolling. Recomputed on every render, so boxes follow edits.
     setSpots(spots, { scroll = true } = {}) {
       this.spots = spots || []; this.render();
       if (scroll) this.scrollToSpot();
@@ -175,7 +176,7 @@
 
     resolve(s) {
       if (s.lines) return s.lines;
-      if (s.path) return yamlRange(this.text, s.path.split('|'));
+      if (s.path) { const r = yamlRange(this.text, s.path.split('|')); return r && s.head ? [r[0], r[0]] : r; }
       if (s.find) { const i = this.text.split('\n').findIndex(l => l.includes(s.find)); return i < 0 ? null : [i, i + (s.more || 0)]; }
       return null;
     }
@@ -203,6 +204,7 @@
         if (k !== null) {
           const s = this.spots[k];
           div.classList.add('hl', 'tone-' + (s.tone || 'a'));
+          if (s.pin) div.classList.add('pin');
           if (at[i - 1] !== k) div.classList.add('first');
           if (at[i + 1] !== k) div.classList.add('last');
           if (s.label && i === this.resolved[k][0]) {
