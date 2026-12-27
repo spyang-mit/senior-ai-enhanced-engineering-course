@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 5: APIs, contracts &amp; the client/server boundary</title>
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<header class="top">
+  <button id="menuBtn" class="btn" aria-expanded="false" aria-controls="menu">Lessons</button>
+  <div class="top-title"><strong>Module 5</strong><span> APIs, contracts &amp; the client/server boundary</span></div>
+  <div class="top-progress"><div class="bar"><i id="barFill"></i></div><span id="doneCount"></span></div>
+</header>
+
+<nav id="menu" aria-label="Lessons" hidden></nav>
+
+<main id="split">
+  <section id="left" aria-label="The orders API">
+    <div class="tabs" role="tablist" aria-label="Orders API views">
+      <button role="tab" id="tab-contract" aria-controls="pane-contract">Contract</button>
+      <button role="tab" id="tab-api" aria-controls="pane-api">Try it</button>
+      <button role="tab" id="tab-code" aria-controls="pane-code" hidden>Your handler</button>
+      <button role="tab" id="tab-demo" aria-controls="pane-demo" hidden>Demo</button>
+      <span class="tabs-name">Orders API</span>
+    </div>
+
+    <div class="pane" id="pane-contract" role="tabpanel" aria-labelledby="tab-contract">
+      <div class="panebar"><code>orders-api.yaml</code><span id="contractMode"></span><span class="grow"></span>
+        <button class="btn small" id="contractBrief" hidden>Copy brief for my AI</button>
+        <button class="btn small" id="contractReset">Reset contract</button></div>
+      <div id="contractView"></div>
+    </div>
+
+    <div class="pane" id="pane-api" role="tabpanel" aria-labelledby="tab-api">
+      <div class="scroll">
+        <div class="answering" id="answering"></div>
+        <form id="reqForm" class="req">
+          <div class="req-line">
+            <select id="rMethod" aria-label="Method"><option>GET</option><option>POST</option></select>
+            <label class="url"><span>http://localhost:8080</span><input id="rPath" aria-label="Path" spellcheck="false" autocapitalize="off"></label>
+            <button class="btn primary" type="submit">Send</button>
+          </div>
+          <div class="req-opts">
+            <label>Token <select id="rToken"><option value="alice-token">alice-token</option><option value="bob-token">bob-token</option><option value="">none</option></select></label>
+            <label id="rKeyWrap">Idempotency-Key <input id="rKey" placeholder="none" spellcheck="false" autocapitalize="off"></label>
+            <label id="rLoseWrap" class="check" hidden><input type="checkbox" id="rLose"> Lose the response</label>
+          </div>
+          <label id="rBodyWrap" class="body-label">Body<textarea id="rBody" rows="3" spellcheck="false" autocapitalize="off"></textarea></label>
+          <details><summary>Same request as curl</summary><pre id="curl"></pre></details>
+        </form>
+        <ol class="life" id="life" aria-label="What the server did with the request"></ol>
+        <div class="two">
+          <section><h3>Response <span id="respStatus"></span></h3><div id="respNote"></div><div id="respView"></div></section>
+          <section><h3>Orders the server has stored <button class="btn small" id="storeReset">Reset</button></h3>
+            <div class="table-wrap"><table><thead><tr><th>id</th><th>owner</th><th>items</th><th>total</th><th>status</th></tr></thead><tbody id="store"></tbody></table></div></section>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-code" role="tabpanel" aria-labelledby="tab-code">
+      <div class="panebar"><code id="codeName"></code><span id="pyStatus" role="status"></span><span class="grow"></span>
+        <button class="btn small" id="codeBrief">Copy brief for my AI</button>
+        <button class="btn small" id="codeReset">Reset file</button></div>
+      <div id="codeView"></div>
+    </div>
+
+    <div class="pane" id="pane-demo" role="tabpanel" aria-labelledby="tab-demo"><div class="scroll" id="demo"></div></div>
+  </section>
+
+  <div id="divider" role="separator" aria-orientation="vertical" aria-label="Resize panels" tabindex="0"></div>
+
+  <section id="right" aria-label="Lesson"></section>
+</main>
+
+<div id="tip" role="tooltip" hidden></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<noscript>This module needs JavaScript turned on.</noscript>
+
+<script src="app/vendor/js-yaml.min.js"></script>
+<script src="app/contract.js"></script>
+<script src="app/handlers.js"></script>
+<script src="app/harness.js"></script>
+<script src="app/server.js"></script>
+<script src="app/python.js"></script>
+<script src="app/codeview.js"></script>
+<script src="app/demos.js"></script>
+<script src="app/lessons.js"></script>
+<script src="app/main.js"></script>
+</body>
+</html>
